@@ -1,4 +1,5 @@
-# Build the Aftergrid ISO on GitHub's servers and attach it to the release, so USB Maker can download it.
+# Build the Aftergrid ISO on GitHub's servers and attach it to the PRIVATE release
+# (Meet-James-App-Dev/aftergrid-releases), where getaftergrid.com serves it to buyers.
 # Runs on a v* tag (alongside release.yml, which builds + signs USB Maker) or by hand (Actions -> iso -> Run).
 # Same steps as a local build: build-tools.sh -> fetch-content.sh -> build-aftergrid.sh. About 1 hour.
 name: iso
@@ -10,7 +11,7 @@ on:
       tag: { description: "Release tag to attach to (e.g. v1.1)", required: true }
       profile: { description: "lite | standard | full", default: standard }
 permissions:
-  contents: write
+  contents: read
 jobs:
   iso:
     runs-on: ubuntu-24.04
@@ -18,7 +19,8 @@ jobs:
     env:
       TAG: ${{ github.event.inputs.tag || github.ref_name }}
       PROFILE: ${{ github.event.inputs.profile || 'standard' }}
-      GH_TOKEN: ${{ github.token }}
+      GH_TOKEN: ${{ secrets.AFTERGRID_RELEASES_TOKEN }}
+      RELEASES_REPO: Meet-James-App-Dev/aftergrid-releases
     steps:
       - uses: actions/checkout@v4
       - name: Free disk space (the build needs ~35 GB)
@@ -45,8 +47,9 @@ jobs:
         run: sudo -E ./build-aftergrid.sh "$PROFILE"
       - name: Attach to release
         run: |
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "$GITHUB_SHA" --title "Aftergrid ${TAG#v}" --notes "Run AftergridUSBMaker.exe."
+          [ -n "$GH_TOKEN" ] || { echo "::error::Set the AFTERGRID_RELEASES_TOKEN secret (write access to $RELEASES_REPO)"; exit 1; }
+          gh release view "$TAG" --repo "$RELEASES_REPO" >/dev/null 2>&1 || gh release create "$TAG" --repo "$RELEASES_REPO" --title "Aftergrid ${TAG#v}" --notes "Served to buyers by getaftergrid.com."
           cp build/config/includes.chroot/usr/share/aftergrid/catalog.json out/catalog.json
           ( cd out/parts && sha256sum *.part > ../SHA256SUMS-parts.txt )
-          gh release upload "$TAG" out/parts/*.part out/latest.json out/latest.txt out/catalog.json out/SHA256SUMS-parts.txt out/*.iso.sha256 --clobber
-          echo "USB Maker will find it at https://github.com/${{ github.repository }}/releases/latest/download/latest.json"
+          gh release upload "$TAG" --repo "$RELEASES_REPO" out/parts/*.part out/latest.json out/latest.txt out/catalog.json out/SHA256SUMS-parts.txt out/*.iso.sha256 --clobber
+          echo "Attached to $RELEASES_REPO $TAG. Check /admin/aftergrid: it should say Release live."

@@ -1,6 +1,8 @@
-# Push a tag like v1.1 (or run it by hand with a tag name: the tag is created on that commit) -> builds Aftergrid USB Maker, signs it (when signing secrets are set),
-# and publishes a GitHub Release. iso.yml builds the ISO on the same tag and attaches its parts +
-# latest.json (or upload a local build with ./release.sh).
+# Push a tag like v1.1 (or run it by hand with a tag name) -> builds Aftergrid USB Maker, signs it,
+# and publishes the release to the PRIVATE Meet-James-App-Dev/aftergrid-releases. iso.yml attaches the
+# image to the same tag there. Buyers get these files only through getaftergrid.com (their download
+# code); this public repo publishes source only.
+# Needs secret AFTERGRID_RELEASES_TOKEN: a fine-grained PAT with Contents: Read & write on aftergrid-releases.
 name: release
 on:
   push:
@@ -8,8 +10,10 @@ on:
   workflow_dispatch:
     inputs:
       tag: { description: "Release tag to create on this commit (e.g. v1.1)", required: true }
+env:
+  RELEASES_REPO: Meet-James-App-Dev/aftergrid-releases
 permissions:
-  contents: write
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -64,10 +68,15 @@ jobs:
       - name: Checksums
         shell: bash
         run: cd dist && sha256sum AftergridUSBMaker.exe aftergrid-usb-maker-mac.sh > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Check the private release repo token
+        shell: bash
+        env: { T: "${{ secrets.AFTERGRID_RELEASES_TOKEN }}" }
+        run: '[ -n "$T" ] || { echo "::error::Set the AFTERGRID_RELEASES_TOKEN secret (write access to $RELEASES_REPO)"; exit 1; }'
       - uses: softprops/action-gh-release@v2
         with:
+          repository: ${{ env.RELEASES_REPO }}
+          token: ${{ secrets.AFTERGRID_RELEASES_TOKEN }}
           tag_name: ${{ github.event.inputs.tag || github.ref_name }}
-          target_commitish: ${{ github.sha }}
           name: Aftergrid ${{ github.event.inputs.tag || github.ref_name }}
           files: |
             dist/AftergridUSBMaker.exe
@@ -75,10 +84,6 @@ jobs:
             dist/catalog.json
             dist/aftergrid-usb-maker-mac.sh
           body: |
-            **Windows:** download `AftergridUSBMaker.exe` and run it. It downloads Aftergrid, writes it to the USB stick you choose, checks every byte, and adds the packs you tick (Wikipedia, maps, offline AI, languages…).
-
-            **Mac** (makes a stick to start a PC from): open Terminal and paste
-            `bash <(curl -fsSL https://github.com/${{ github.repository }}/releases/latest/download/aftergrid-usb-maker-mac.sh)`
-            Add packs on first start with **Get More** on the Aftergrid desktop.
+            Built from ${{ github.repository }}@${{ github.sha }}. Served to buyers by getaftergrid.com (/aftergrid/get, /aftergrid/file/<code>/…); not for direct links.
 
             ${{ env.CAN_SIGN == 'true' && 'Signed installer.' || 'Note: this build is not code-signed yet; Windows may show "unknown publisher" (More info → Run anyway).' }}

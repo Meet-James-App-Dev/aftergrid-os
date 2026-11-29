@@ -36,7 +36,7 @@ An offline survival and medical library, maps and an on-device AI on one USB sti
 | **Setup wizard** | First boot: language, encrypted saves, your account, optional Wi-Fi, extra downloads. |
 | **Pick your own packs** | Wikipedia, street maps, a bigger AI, med-school texts, practical skills, five more languages. Tick them in USB Maker, or later from **Get More** on the desktop: they download straight onto the stick's VAULT, no restart. |
 | **Desktop** | One-click Field Mode, Wikipedia, Maps, Ask Aftergrid, Library and Get More. If something isn't on the stick yet, it offers the download. |
-| **USB Maker** | One small Windows download (signed). It fetches Aftergrid, writes the stick, checks every byte, then adds the packs you picked. |
+| **USB Maker** | One small Windows download (signed), plus a one-line Mac maker. It fetches Aftergrid, writes the stick, checks every byte, then adds the packs you picked. Ready-made at getaftergrid.com, or build your own. |
 
 ## Screenshots
 
@@ -123,16 +123,17 @@ sudo ./build-aftergrid.sh standard     # or: full | lite   (REUSE_BASE=1 re-stag
 ./release.sh v1.1                      # optional: upload a local build to the GitHub release
 ```
 
-Or let GitHub do it: pushing a tag like `v1.1` runs `iso.yml` (builds the ISO, about an hour) and `release.yml` (builds and signs USB Maker), and both attach to the release.
+Maintainers: pushing a tag like `v1.1` runs `iso.yml` (builds the ISO, about an hour) and `release.yml` (builds and signs USB Maker); both publish to the private release repo that getaftergrid.com serves buyers from.
 
 Output goes to `out/parts/`: the image in 380 MB parts, `aftergrid-image.json` and `Aftergrid USB Maker.exe`.
 
-**Write the stick:**
-- **Windows:** download `AftergridUSBMaker.exe` from [Releases](../../releases/latest) and run it. It downloads everything itself. (Offline: put the parts next to it.)
-- **Mac** (Apple Silicon or Intel; the stick is for starting a PC): paste into Terminal
-  `bash <(curl -fsSL https://github.com/Meet-James-App-Dev/aftergrid-os/releases/latest/download/aftergrid-usb-maker-mac.sh)`
-  It lists only external drives, asks you to type the disk name, downloads onto the stick and checks every byte. Add packs on first start with **Get More**.
-- **Linux:** `cat Aftergrid-*.part | sudo dd of=/dev/sdX bs=4M status=progress`
+**Get it ready-made:** [getaftergrid.com](https://getaftergrid.com) ($19.99). You get the signed Windows USB Maker, a one-line Mac maker and the built image, and your purchase keeps them up to date. That's what pays for the work; the code stays free.
+- **Windows:** run `AftergridUSBMaker.exe` and paste your download code. It downloads Aftergrid, writes the stick, checks every byte and adds the packs you tick.
+- **Mac** (makes a stick to start a PC from): paste the command from your download page into Terminal.
+
+**Or build it yourself, free:** everything above is open source. Build the ISO, then write it:
+- **Windows:** put `out/parts/` next to `Aftergrid USB Maker.exe` (built in `flasher/usbmaker`) and run it, no code needed.
+- **Linux / Mac:** `cat out/parts/Aftergrid-*.part | sudo dd of=/dev/sdX bs=4M status=progress`
 
 Full details in [`BUILD.md`](BUILD.md).
 

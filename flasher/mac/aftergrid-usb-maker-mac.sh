@@ -1,7 +1,10 @@
 #!/bin/bash
 # Aftergrid USB Maker for Mac (Apple Silicon or Intel): puts Aftergrid on a USB stick to boot on a PC.
-# Run in Terminal (no install, nothing else needed):
-#   bash <(curl -fsSL https://github.com/Meet-James-App-Dev/aftergrid-os/releases/latest/download/aftergrid-usb-maker-mac.sh)
+# Buyers run the command from their purchase email / download page (getaftergrid.com):
+#   bash <(curl -fsSL https://getaftergrid.com/aftergrid/mac/<download code>)
+# The site serves this script with BASE below pointed at that buyer's download folder
+# (getaftergrid.com/aftergrid/file/<code>). Keep the default BASE string exactly as is:
+# the site looks for it to make that substitution.
 # Downloads the latest Aftergrid release straight onto the stick (about 7 GB; no extra disk space needed),
 # then reads the stick back and checks every byte. Uses only tools built into macOS (bash 3.2 compatible).
 # Packs (Wikipedia, maps, offline AI...) are added on first start: Aftergrid desktop -> Get More.
@@ -23,7 +26,7 @@ say ""; say "${B}AFTERGRID${N}  USB Maker for Mac ${D}(makes a stick to start a 
 [ "$(uname)" = Darwin ] || [ -n "$TEST" ] || die "This is the Mac version. On Windows use AftergridUSBMaker.exe; on Linux: cat parts | sudo dd of=/dev/sdX."
 
 # ---- 1. which Aftergrid ----------------------------------------------------------------------
-curl -fsSL --retry 3 "$BASE/latest.txt" -o "$TMP/latest.txt" || die "Couldn't reach the Aftergrid download. Check the internet connection."
+curl -fsSL --retry 3 "$BASE/latest.txt" -o "$TMP/latest.txt" || die "Couldn't get Aftergrid. Check the internet connection, and use the command from your purchase email (getaftergrid.com)."
 EDS=(); while IFS=$'\t' read -r kind id title size sha; do
   [ "$kind" = edition ] && EDS+=("$id"$'\t'"$title"$'\t'"$size"$'\t'"$sha")
 done < "$TMP/latest.txt"
