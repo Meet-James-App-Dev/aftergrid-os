@@ -48,6 +48,7 @@ jobs:
       - name: Attach to release
         run: |
           [ -n "$GH_TOKEN" ] || { echo "::error::Set the AFTERGRID_RELEASES_TOKEN secret (write access to $RELEASES_REPO)"; exit 1; }
+          sudo chown -R "$(id -u):$(id -g)" out      # the build ran as root
           gh release view "$TAG" --repo "$RELEASES_REPO" >/dev/null 2>&1 || gh release create "$TAG" --repo "$RELEASES_REPO" --title "Aftergrid ${TAG#v}" --notes "Served to buyers by getaftergrid.com."
           cp build/config/includes.chroot/usr/share/aftergrid/catalog.json out/catalog.json
           ( cd out/parts && sha256sum *.part > ../SHA256SUMS-parts.txt )
