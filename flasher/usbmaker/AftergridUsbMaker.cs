@@ -7,10 +7,13 @@
 //
 // Image, in this order:
 //   1. next to the .exe: aftergrid-image.json + its .part files, or a single Aftergrid*.iso (+ .sha256)
-//   2. otherwise ONE-FILE MODE: download the edition catalog (CatalogUrl, or the URL in
-//      aftergrid-catalog.txt next to the .exe, or the first command-line argument) and stream the
-//      chosen edition's parts from the web straight onto the stick. No temporary disk space needed;
-//      dropped connections resume where they stopped; every byte is fingerprint-checked.
+//   2. otherwise ONE-FILE MODE: with the buyer's DOWNLOAD CODE (asked once, remembered per user;
+//      or the first command-line argument), download the edition list from
+//      https://getaftergrid.com/aftergrid/file/<code>/latest.json and stream the chosen edition's
+//      parts straight onto the stick. No temporary disk space needed; dropped connections resume;
+//      every byte is fingerprint-checked. (Dev: a URL as the first argument, or in
+//      aftergrid-catalog.txt next to the .exe, overrides the site.)
+// The code is what a purchase at getaftergrid.com gives you; the site checks it on every file.
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -63,14 +66,15 @@ class Image {
     public string Title; public bool Remote;     // Remote: Files are URLs
     public override string ToString() { return (Title ?? Name) + "   (" + Drive.Gb(Size) + ")"; }
 
-    public const string CatalogUrl = "https://github.com/Meet-James-App-Dev/aftergrid-os/releases/latest/download/latest.json";
+    public const string Site = "https://getaftergrid.com/aftergrid/file/";   // + <code>/<file>
     // Catalog: {"editions":[{"id","title","name","size","sha256","parts":[{"url"}]}]}; part URLs may be relative to the catalog.
     public static List<Image> Catalog(string url) {
         ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;   // TLS 1.2 on .NET 4.x
-        // Follow redirects (getaftergrid.com -> GitHub Releases) and resolve part URLs against where we landed.
-        string j; Uri baseUri;
+        // Part URLs resolve against the catalog's own folder (getaftergrid.com/aftergrid/file/<code>/),
+        // which redirects each one to a fresh signed download.
+        string j; Uri baseUri = new Uri(url);
         var rq = (HttpWebRequest)WebRequest.Create(url); rq.UserAgent = "AftergridUsbMaker/2"; rq.Timeout = 30000;
-        using (var resp = (HttpWebResponse)rq.GetResponse()) using (var rd = new StreamReader(resp.GetResponseStream())) { j = rd.ReadToEnd(); baseUri = resp.ResponseUri; }
+        using (var resp = (HttpWebResponse)rq.GetResponse()) using (var rd = new StreamReader(resp.GetResponseStream())) { j = rd.ReadToEnd(); }
         var root = (Dictionary<string, object>)new JavaScriptSerializer { MaxJsonLength = 1 << 24 }.DeserializeObject(j);
         var list = new List<Image>();
         foreach (Dictionary<string, object> e in (object[])root["editions"]) {
@@ -154,7 +158,7 @@ class MainForm : Form {
         refresh.Click += (s, e) => LoadDrives();
         make.Click += (s, e) => Start();
         worker.WorkerReportsProgress = true; worker.DoWork += Work; worker.ProgressChanged += Progress; worker.RunWorkerCompleted += Done;
-        Load += (s, e) => { LoadImage(); LoadDrives(); LoadPacks(); };
+        Load += (s, e) => { LoadCode(); LoadImage(); LoadDrives(); LoadPacks(); };
     }
 
     Label Step(string n, string text, int y) {
@@ -171,21 +175,52 @@ class MainForm : Form {
         } catch (Exception ex) { imageInfo.Text = ex.Message; imageInfo.ForeColor = Red; image = null; }
     }
 
+    // ---- the buyer's download code ----
+    string code;
+    static string CodeFile { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Aftergrid", "download-code.txt"); } }
+    static bool LooksLikeCode(string c) { return c != null && Regex.IsMatch(c, "^[A-Za-z0-9_-]{38}$"); }
+
+    void LoadCode() {
+        var args = Environment.GetCommandLineArgs();
+        if (args.Length > 1 && LooksLikeCode(args[1].Trim())) { code = args[1].Trim(); SaveCode(); return; }
+        try { var c = File.Exists(CodeFile) ? File.ReadAllText(CodeFile).Trim() : null; if (LooksLikeCode(c)) code = c; } catch { }
+    }
+    void SaveCode() { try { Directory.CreateDirectory(Path.GetDirectoryName(CodeFile)); File.WriteAllText(CodeFile, code ?? ""); } catch { } }
+    void ForgetCode() { code = null; try { if (File.Exists(CodeFile)) File.Delete(CodeFile); } catch { } }
+
+    // Ask for the code; false when the person cancels.
+    bool AskCode(string why) {
+        while (true) {
+            var c = Prompt.Show(this, (why != null ? why + "\n\n" : "") + "Enter your Aftergrid download code.\n\nIt's in your purchase email and on your download page (getaftergrid.com). Copy and paste it here.", "Continue", 420);
+            if (c == null) return false;
+            c = c.Trim();
+            if (LooksLikeCode(c)) { code = c; SaveCode(); return true; }
+            why = "That doesn't look like a download code (38 letters, digits, - and _).";
+        }
+    }
+
     string CatalogUrl() {
-        var url = Image.CatalogUrl; var f = Path.Combine(baseDir, "aftergrid-catalog.txt");
-        if (Environment.GetCommandLineArgs().Length > 1) url = Environment.GetCommandLineArgs()[1];
-        else if (File.Exists(f)) url = File.ReadAllText(f).Trim();
-        return url;
+        var args = Environment.GetCommandLineArgs(); var f = Path.Combine(baseDir, "aftergrid-catalog.txt");
+        if (args.Length > 1 && args[1].StartsWith("http")) return args[1];
+        if (File.Exists(f)) return File.ReadAllText(f).Trim();
+        var site = Environment.GetEnvironmentVariable("AFTERGRID_SITE") ?? Image.Site;   // testing only
+        return code == null ? null : site + code + "/latest.json";
+    }
+    static bool Rejected(Exception e) {
+        var we = e as WebException; var r = we != null ? we.Response as HttpWebResponse : null;
+        return r != null && (r.StatusCode == HttpStatusCode.Forbidden || r.StatusCode == HttpStatusCode.NotFound);
     }
 
     // Packs: the OS's catalog.json, published next to latest.json.
     void LoadPacks() {
-        var url = new Uri(new Uri(CatalogUrl()), "catalog.json").AbsoluteUri;
+        var cat = CatalogUrl();
+        if (cat == null) { packs.Enabled = false; packInfo.Text = "Packs need your download code. You can also add them later: Aftergrid desktop → Get More."; return; }
+        var url = new Uri(new Uri(cat), "catalog.json").AbsoluteUri;
         var bw = new BackgroundWorker();
         bw.DoWork += (s, e) => e.Result = Pack.Load(url);
         bw.RunWorkerCompleted += (s, e) => {
-            if (e.Error != null) { packs.Enabled = false; packInfo.Text = "Packs need internet. You can also add them later: Aftergrid Control → Download."; return; }
-            var list = (List<Pack>)e.Result;
+            if (e.Error != null) { packs.Enabled = false; packInfo.Text = (Rejected(e.Error) ? "Packs need a valid download code." : "Packs need internet.") + " You can also add them later: Aftergrid desktop → Get More."; return; }
+            var list = (List<Pack>)e.Result; packs.Items.Clear(); packs.Enabled = true;
             foreach (var p in list) packs.Items.Add(p, p.Id == "ai");      // the offline AI is ticked by default
             UpdatePackInfo();
             var m = new BackgroundWorker();                                // then measure the real sizes quietly
@@ -212,10 +247,21 @@ class MainForm : Form {
 
     void LoadCatalog() {
         var url = CatalogUrl();
+        if (url == null && !AskCode(null)) {
+            imageInfo.ForeColor = Red; imageInfo.Text = "A download code is needed. Get Aftergrid at getaftergrid.com, or put a downloaded Aftergrid image next to this program.";
+            return;
+        }
+        if (url == null) { url = CatalogUrl(); LoadPacks(); }
         imageInfo.Text = "Looking up Aftergrid editions online…"; imageInfo.ForeColor = Dim;
         var bw = new BackgroundWorker();
         bw.DoWork += (s, e) => e.Result = Image.Catalog(url);
         bw.RunWorkerCompleted += (s, e) => {
+            if (e.Error != null && Rejected(e.Error) && code != null) {
+                ForgetCode();
+                if (AskCode("That download code wasn't accepted (check it against your purchase email).")) { LoadPacks(); LoadCatalog(); }
+                else { imageInfo.ForeColor = Red; imageInfo.Text = "A valid download code is needed. Get Aftergrid at getaftergrid.com."; }
+                return;
+            }
             if (e.Error != null) { imageInfo.ForeColor = Red; imageInfo.Text = "Couldn't reach " + new Uri(url).Host + ". Connect to the internet and restart this program, or put a downloaded Aftergrid image next to it."; return; }
             var list = (List<Image>)e.Result; editions.Items.Clear(); foreach (var i in list) editions.Items.Add(i);
             if (list.Count == 0) { imageInfo.ForeColor = Red; imageInfo.Text = "No editions are published yet."; return; }
@@ -515,11 +561,11 @@ class MarkPanel : Panel {
 }
 
 static class Prompt {
-    public static string Show(IWin32Window owner, string text) {
-        var f = new Form { Text = "Confirm", ClientSize = new Size(460, 230), FormBorderStyle = FormBorderStyle.FixedDialog, StartPosition = FormStartPosition.CenterParent, MinimizeBox = false, MaximizeBox = false, Font = new Font("Segoe UI", 10f) };
+    public static string Show(IWin32Window owner, string text, string okText = "Erase and write", int boxWidth = 140) {
+        var f = new Form { Text = okText == "Erase and write" ? "Confirm" : "Aftergrid", ClientSize = new Size(460, 230), FormBorderStyle = FormBorderStyle.FixedDialog, StartPosition = FormStartPosition.CenterParent, MinimizeBox = false, MaximizeBox = false, Font = new Font("Segoe UI", 10f) };
         var l = new Label { Text = text, Location = new Point(16, 14), Size = new Size(430, 120) };
-        var t = new TextBox { Location = new Point(16, 140), Size = new Size(140, 26) };
-        var ok = new Button { Text = "Erase and write", DialogResult = DialogResult.OK, Location = new Point(220, 184), Size = new Size(130, 32) };
+        var t = new TextBox { Location = new Point(16, 140), Size = new Size(boxWidth, 26) };
+        var ok = new Button { Text = okText, DialogResult = DialogResult.OK, Location = new Point(220, 184), Size = new Size(130, 32) };
         var no = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, Location = new Point(356, 184), Size = new Size(90, 32) };
         f.Controls.AddRange(new Control[] { l, t, ok, no }); f.AcceptButton = ok; f.CancelButton = no;
         return f.ShowDialog(owner) == DialogResult.OK ? t.Text : null;
