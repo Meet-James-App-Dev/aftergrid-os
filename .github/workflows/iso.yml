@@ -48,5 +48,5 @@ jobs:
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "$GITHUB_SHA" --title "Aftergrid ${TAG#v}" --notes "Run AftergridUSBMaker.exe."
           cp build/config/includes.chroot/usr/share/aftergrid/catalog.json out/catalog.json
           ( cd out/parts && sha256sum *.part > ../SHA256SUMS-parts.txt )
-          gh release upload "$TAG" out/parts/*.part out/latest.json out/catalog.json out/SHA256SUMS-parts.txt out/*.iso.sha256 --clobber
+          gh release upload "$TAG" out/parts/*.part out/latest.json out/latest.txt out/catalog.json out/SHA256SUMS-parts.txt out/*.iso.sha256 --clobber
           echo "USB Maker will find it at https://github.com/${{ github.repository }}/releases/latest/download/latest.json"

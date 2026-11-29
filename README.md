@@ -129,7 +129,10 @@ Output goes to `out/parts/`: the image in 380 MB parts, `aftergrid-image.json` a
 
 **Write the stick:**
 - **Windows:** download `AftergridUSBMaker.exe` from [Releases](../../releases/latest) and run it. It downloads everything itself. (Offline: put the parts next to it.)
-- **Linux / Mac:** `cat Aftergrid-*.part | sudo dd of=/dev/sdX bs=4M status=progress`
+- **Mac** (Apple Silicon or Intel; the stick is for starting a PC): paste into Terminal
+  `bash <(curl -fsSL https://github.com/Meet-James-App-Dev/aftergrid-os/releases/latest/download/aftergrid-usb-maker-mac.sh)`
+  It lists only external drives, asks you to type the disk name, downloads onto the stick and checks every byte. Add packs on first start with **Get More**.
+- **Linux:** `cat Aftergrid-*.part | sudo dd of=/dev/sdX bs=4M status=progress`
 
 Full details in [`BUILD.md`](BUILD.md).
 
@@ -148,6 +151,7 @@ content/
   tools/                  Builds cards and manuals into searchable ZIM files
   ai/                     Semantic search index metadata
 flasher/usbmaker/         Aftergrid USB Maker for Windows (C#): image, VAULT, packs
+flasher/mac/              Aftergrid USB Maker for Mac (one Terminal command, built-in tools only)
 release.sh                Publish a built ISO to the GitHub release (USB Maker downloads from there)
 i18n/                     Translations (6 languages) and generator
 eval/                     Retrieval and answer-quality tests for the AI

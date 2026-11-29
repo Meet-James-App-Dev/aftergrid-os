@@ -24,8 +24,9 @@ jobs:
               -r:$A/System.IO.Compression.dll -r:$A/System.IO.Compression.FileSystem.dll \
               -target:winexe -win32icon:aftergrid.ico -out:AftergridUSBMaker.exe AftergridUsbMaker.cs Packs.cs
           cp ../../build/config/includes.chroot/usr/share/aftergrid/catalog.json .
+          cp ../mac/aftergrid-usb-maker-mac.sh .
       - uses: actions/upload-artifact@v4
-        with: { name: unsigned, path: "flasher/usbmaker/AftergridUSBMaker.exe\nflasher/usbmaker/catalog.json" }
+        with: { name: unsigned, path: "flasher/usbmaker/AftergridUSBMaker.exe\nflasher/usbmaker/catalog.json\nflasher/usbmaker/aftergrid-usb-maker-mac.sh" }
 
   sign-and-release:
     needs: build
@@ -62,7 +63,7 @@ jobs:
           if ($s.Status -ne 'Valid') { throw "Signature not valid: $($s.Status)" }
       - name: Checksums
         shell: bash
-        run: cd dist && sha256sum AftergridUSBMaker.exe > SHA256SUMS.txt && cat SHA256SUMS.txt
+        run: cd dist && sha256sum AftergridUSBMaker.exe aftergrid-usb-maker-mac.sh > SHA256SUMS.txt && cat SHA256SUMS.txt
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event.inputs.tag || github.ref_name }}
@@ -72,6 +73,12 @@ jobs:
             dist/AftergridUSBMaker.exe
             dist/SHA256SUMS.txt
             dist/catalog.json
+            dist/aftergrid-usb-maker-mac.sh
           body: |
-            **Download `AftergridUSBMaker.exe` and run it.** It downloads Aftergrid, writes it to the USB stick you choose, checks every byte, and adds the packs you tick (Wikipedia, maps, offline AI, languages…).
+            **Windows:** download `AftergridUSBMaker.exe` and run it. It downloads Aftergrid, writes it to the USB stick you choose, checks every byte, and adds the packs you tick (Wikipedia, maps, offline AI, languages…).
+
+            **Mac** (makes a stick to start a PC from): open Terminal and paste
+            `bash <(curl -fsSL https://github.com/${{ github.repository }}/releases/latest/download/aftergrid-usb-maker-mac.sh)`
+            Add packs on first start with **Get More** on the Aftergrid desktop.
+
             ${{ env.CAN_SIGN == 'true' && 'Signed installer.' || 'Note: this build is not code-signed yet; Windows may show "unknown publisher" (More info → Run anyway).' }}

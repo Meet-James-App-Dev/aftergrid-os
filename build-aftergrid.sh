@@ -93,6 +93,11 @@ ed = {"id": profile, "title": TITLES.get(profile, profile), "name": name, "size"
 c = json.load(open(cat)) if os.path.exists(cat) else {"editions": []}
 c["editions"] = sorted([e for e in c["editions"] if e["id"] != profile] + [ed], key=lambda e: e["size"])
 json.dump(c, open(cat, "w"), indent=1); print("catalog:", cat, [e["id"] for e in c["editions"]])
+# same list as tab-separated text, for the Mac USB Maker (a shell script with no JSON parser)
+with open(os.path.join(os.path.dirname(cat), "latest.txt"), "w") as t:
+    for e in c["editions"]:
+        t.write("\t".join(["edition", e["id"], e["title"], str(e["size"]), e["sha256"]]) + "\n")
+        for p in e["parts"]: t.write("\t".join(["part", e["id"], p["url"], str(p["size"])]) + "\n")
 PY
   cp "$HERE/flasher/usbmaker/Aftergrid USB Maker.exe" "$OUT/parts/"
   printf 'Aftergrid USB Maker\r\n\r\n1. Keep every file in this folder together.\r\n2. Plug in a USB stick (16 GB or larger). It will be erased.\r\n3. Double-click "Aftergrid USB Maker.exe" and follow the steps.\r\n\r\nIt writes the stick, then reads it back and checks every byte.\r\n' > "$OUT/parts/READ ME FIRST.txt"
