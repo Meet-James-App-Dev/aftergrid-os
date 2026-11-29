@@ -49,7 +49,12 @@ Aftergrid.load().then(async () => {
   };
 
   const startHash = !!location.hash;
+  // The header wraps to two or three rows on phones: place the map and its controls under it, whatever its height.
+  const place = () => { const h = (document.querySelector('header') || {}).offsetHeight || 66;
+    document.getElementById('map').style.top = h + 'px'; document.getElementById('bar').style.top = (h + 10) + 'px'; };
+  place();
   const map = new maplibregl.Map({container: 'map', style: style(), hash: true});
+  window.addEventListener('resize', () => { place(); map.resize(); });
   window.addEventListener('aftergrid-theme', () => map.setStyle(style()));   // Day/Night switch redraws the map
   map.addControl(new maplibregl.NavigationControl());
   map.addControl(new maplibregl.ScaleControl({unit: 'metric'}));
