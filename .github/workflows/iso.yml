@@ -45,7 +45,7 @@ jobs:
         run: sudo -E ./build-aftergrid.sh "$PROFILE"
       - name: Attach to release
         run: |
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Aftergrid ${TAG#v}" --notes "Run AftergridUSBMaker.exe."
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "$GITHUB_SHA" --title "Aftergrid ${TAG#v}" --notes "Run AftergridUSBMaker.exe."
           cp build/config/includes.chroot/usr/share/aftergrid/catalog.json out/catalog.json
           ( cd out/parts && sha256sum *.part > ../SHA256SUMS-parts.txt )
           gh release upload "$TAG" out/parts/*.part out/latest.json out/catalog.json out/SHA256SUMS-parts.txt out/*.iso.sha256 --clobber

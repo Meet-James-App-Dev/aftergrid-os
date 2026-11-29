@@ -1,4 +1,4 @@
-# Push a tag like v1.1 -> builds Aftergrid USB Maker, signs it (when signing secrets are set),
+# Push a tag like v1.1 (or run it by hand with a tag name: the tag is created on that commit) -> builds Aftergrid USB Maker, signs it (when signing secrets are set),
 # and publishes a GitHub Release. iso.yml builds the ISO on the same tag and attaches its parts +
 # latest.json (or upload a local build with ./release.sh).
 name: release
@@ -6,6 +6,8 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      tag: { description: "Release tag to create on this commit (e.g. v1.1)", required: true }
 permissions:
   contents: write
 jobs:
@@ -63,6 +65,9 @@ jobs:
         run: cd dist && sha256sum AftergridUSBMaker.exe > SHA256SUMS.txt && cat SHA256SUMS.txt
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          target_commitish: ${{ github.sha }}
+          name: Aftergrid ${{ github.event.inputs.tag || github.ref_name }}
           files: |
             dist/AftergridUSBMaker.exe
             dist/SHA256SUMS.txt
