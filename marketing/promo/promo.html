@@ -1,0 +1,222 @@
+<!doctype html>
+<!-- Aftergrid 15-second vertical promos (1080x1920). Rendered frame by frame by render.js:
+     window.render(t) draws the frame at t seconds, deterministically. ?v=ai | open | installer -->
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:"Inter";src:url(/build/config/includes.chroot/usr/share/aftergrid/portal/fonts/inter-regular.woff2);font-weight:400}
+@font-face{font-family:"Inter";src:url(/build/config/includes.chroot/usr/share/aftergrid/portal/fonts/inter-semibold.woff2);font-weight:600}
+@font-face{font-family:"Inter";src:url(/build/config/includes.chroot/usr/share/aftergrid/portal/fonts/inter-bold.woff2);font-weight:700}
+@font-face{font-family:"Lora";src:url(/build/config/includes.chroot/usr/share/aftergrid/portal/fonts/lora.woff2);font-weight:400 700}
+@font-face{font-family:"Archivo Black";src:url(/build/config/includes.chroot/usr/share/aftergrid/portal/fonts/archivo-black.woff2)}
+:root{--bg:#111316;--card:#1b1f23;--line:#2c3237;--txt:#eeeae2;--dim:#9c978d;--acc:#f2a33a;--ok:#5cc28a}
+*{box-sizing:border-box}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:var(--bg);color:var(--txt);font-family:Inter,sans-serif}
+#stage{position:absolute;inset:0;overflow:hidden}
+.bggrid{position:absolute;inset:-200px;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:72px 72px}
+.glow{position:absolute;width:1400px;height:1400px;border-radius:50%;background:radial-gradient(closest-side,rgba(242,163,58,.22),rgba(242,163,58,0));left:-160px;top:-300px}
+.layer{position:absolute;inset:0;opacity:0;will-change:opacity,transform}
+.big{font:400 128px/1.02 "Archivo Black",sans-serif;letter-spacing:-.01em}
+.mid{font:700 68px/1.1 Inter,sans-serif;letter-spacing:-.02em}
+.small{font:600 40px/1.3 Inter,sans-serif;color:var(--dim)}
+.acc{color:var(--acc)}
+.center{position:absolute;left:90px;right:90px}
+.chip{display:inline-block;background:rgba(242,163,58,.14);border:2px solid rgba(242,163,58,.45);color:var(--acc);border-radius:999px;padding:12px 26px;font:700 34px Inter;margin:0 12px 14px 0}
+.phone{position:absolute;left:150px;top:420px;width:780px;height:1386px;border-radius:64px;background:#000;border:6px solid #2e3439;box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 2px #0a0b0c;overflow:hidden}
+.phone img{position:absolute;left:0;top:0;width:100%;height:auto}
+.kicker{font:700 30px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.mark{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:120px;height:120px}
+.mark i{background:#3a444c;border-radius:7px}.mark i:nth-child(3){background:var(--acc)}
+.word{font:400 92px "Archivo Black";letter-spacing:.2em}
+.card{position:absolute;border-radius:28px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.term{position:absolute;left:70px;right:70px;top:520px;height:640px;background:#0b0d0f;border:2px solid #2a3035;border-radius:26px;box-shadow:0 30px 90px rgba(0,0,0,.6);overflow:hidden}
+.term .bar{height:64px;background:#191d21;display:flex;align-items:center;gap:14px;padding:0 26px}
+.term .bar i{width:20px;height:20px;border-radius:50%;background:#3a4147}
+.term pre{margin:0;padding:34px 36px;font:500 33px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;color:#d8d4cb}
+.term .p{color:var(--acc)} .term .ok{color:var(--ok)} .term .c{color:#7d8790}
+.tile{position:absolute;width:440px;height:300px;border-radius:30px;overflow:hidden;border:2px solid rgba(255,255,255,.09);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.tile .bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.tile .sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,14,0) 25%,rgba(10,12,14,.88))}
+.tile .ic{position:absolute;left:26px;top:26px;width:82px;height:82px;border-radius:22px;background:rgba(12,14,16,.6);border:2px solid rgba(255,255,255,.14);display:grid;place-items:center;color:var(--acc)}
+.tile .ic img{width:44px;height:44px}
+.tile b{position:absolute;left:28px;bottom:24px;font:700 42px Lora,serif;color:#f4f1ea}
+.win{position:absolute;left:60px;right:60px;top:430px;border-radius:22px;overflow:hidden;border:2px solid #2c3237;box-shadow:0 30px 90px rgba(0,0,0,.6);background:#15171a}
+.win .bar{height:58px;background:#1e2226;display:flex;align-items:center;padding:0 24px;font:600 26px Inter;color:#b9b4aa;gap:14px}
+.win .bar i{width:18px;height:18px;border-radius:50%;background:#3a4147}
+.laptop{position:absolute;left:40px;right:40px;top:520px}
+.laptop .scr{border:18px solid #0a0b0c;border-bottom-width:26px;border-radius:26px 26px 0 0;overflow:hidden;background:#000;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+.laptop .base{height:30px;margin:0 -40px;background:linear-gradient(#3a4046,#24282c);border-radius:0 0 30px 30px}
+.note{position:absolute;font:600 24px Inter;color:#8d887e;letter-spacing:.02em}
+</style></head>
+<body><div id="stage"><div class="bggrid" id="grid"></div><div class="glow" id="glow"></div><div id="scenes"></div></div>
+<script>
+const V = new URLSearchParams(location.search).get('v') || 'ai'
+const $ = (h) => { const d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstChild }
+const S = document.getElementById('scenes')
+const add = (h) => { const e = $(h); S.appendChild(e); return e }
+const cl = (x) => Math.max(0, Math.min(1, x))
+const eo = (x) => 1 - Math.pow(1 - cl(x), 3)            // ease out
+const eio = (x) => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2 }
+const lerp = (a, b, k) => a + (b - a) * k
+// visible from a to b: fade in over fi, out over fo; returns 0..1
+const vis = (t, a, b, fi = .3, fo = .3) => Math.min(eo((t - a) / fi), eo((b - t) / fo))
+function show(el, o, y = 0, s = 1) { el.style.opacity = o; el.style.transform = `translateY(${y}px) scale(${s})` }
+const SHOTS = '/docs/screenshots/', ART = '/build/config/includes.chroot/usr/share/aftergrid/portal/img/'
+const mark = '<div class="mark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'
+function endCard(lines, url) {
+  return add(`<div class="layer"><div class="center" style="top:560px;text-align:center">
+    <div style="display:flex;justify-content:center;margin-bottom:46px">${mark}</div>
+    <div class="word">AFTERGRID</div>
+    <div class="small" style="margin-top:40px;color:#d9d4ca;font-size:44px">${lines}</div>
+    <div style="margin-top:70px;display:inline-block;background:var(--acc);color:#1a1300;font:800 52px Inter;padding:26px 52px;border-radius:999px">${url}</div>
+  </div></div>`)
+}
+// background drift, shared
+function drift(t) { document.getElementById('grid').style.transform = `translate(${-t * 6}px,${-t * 10}px)`; document.getElementById('glow').style.transform = `translate(${Math.sin(t / 3) * 60}px,${t * 18}px)` }
+
+const VIDEOS = {}
+
+// ───────────────────────── 1. No signal. Still answers. (offline AI + guides + maps)
+VIDEOS.ai = async () => {
+  const man = await (await fetch('/marketing/foot/ask-choking/manifest.json')).json()
+  const typed = man.filter(m => m.tag === 'type' || m.tag === 'idle' || m.tag === 'sent')
+  const gen = man.filter(m => m.tag === 'gen'), scr = man.filter(m => m.tag === 'scroll' || m.tag === 'end')
+  const pre = await Promise.all(man.map(m => new Promise(r => { const i = new Image(); i.onload = r; i.src = '/marketing/foot/ask-choking/' + m.f })))
+  const hook = add(`<div class="layer"><div class="center" style="top:560px">
+      <div class="big" id="h1">No internet.</div><div class="big" id="h2" style="margin-top:20px">No signal.</div>
+      <div class="big acc" id="h3" style="margin-top:20px">Still answers.</div></div></div>`)
+  const ph = add(`<div class="layer"><div class="center" style="top:150px"><div class="kicker">Offline AI</div>
+      <div class="mid" style="margin-top:14px">Ask anything.<br>It answers offline.</div></div>
+      <div class="phone"><img id="foot"></div>
+      <div class="note" id="sped" style="left:150px;top:1828px">Real answer, fully offline · sped up</div></div>`)
+  const foot = ph.querySelector('#foot')
+  const cards = add(`<div class="layer"><div class="center" style="top:170px"><div class="kicker">Emergency guides</div>
+      <div class="mid" style="margin-top:14px">30 first-aid cards.<br>Clear drawn diagrams.</div></div>
+      ${[[18, 86, 60, 520], [18, 536, 332, 970], [498, 536, 60, 1420]].map(([x, y, L, T], i) => `<div class="card" id="c${i}" style="left:${L}px;top:${T}px;width:688px;height:428px;background:#faf9f5">
+        <div style="position:absolute;left:0;top:0;width:1440px;height:900px;transform-origin:0 0;transform:scale(1.55) translate(${-x}px,${-y}px);background:url(${SHOTS}15-first-aid-diagrams.jpg) no-repeat"></div></div>`).join('')}</div>`)
+  const map = add(`<div class="layer"><div class="center" style="top:160px"><div class="kicker">Offline maps</div>
+      <div class="mid" style="margin-top:14px">Street level.<br>No signal needed.</div></div>
+      <div class="phone"><img id="mapimg" src="/marketing/foot/map-heraklion.png"></div></div>`)
+  const mapimg = map.querySelector('#mapimg')
+  const end = endCard('Survival &amp; medical library<br>Offline AI · offline maps<br><span style="color:#eeeae2">One USB stick. Any PC.</span>', 'getaftergrid.com')
+  const cardEls = [0, 1, 2].map(i => cards.querySelector('#c' + i))
+  const h = [1, 2, 3].map(i => hook.querySelector('#h' + i))
+  return (t) => {
+    drift(t)
+    show(hook, vis(t, 0, 2.4, .2, .3))
+    h.forEach((e, i) => show(e, eo((t - .1 - i * .5) / .35), lerp(40, 0, eo((t - .1 - i * .5) / .35))))
+    // phone: typing 2.4–3.7, generating 3.7–7.6, scrolling to sources/diagrams 7.6–9.4
+    const po = vis(t, 2.4, 9.4, .35, .3); show(ph, po, lerp(80, 0, eo((t - 2.4) / .5)))
+    let f
+    if (t < 3.7) f = typed[Math.min(typed.length - 1, Math.floor(cl((t - 2.4) / 1.3) * typed.length))]
+    else if (t < 7.6) f = gen[Math.min(gen.length - 1, Math.floor(cl((t - 3.7) / 3.9) * gen.length))]
+    else f = scr[Math.min(scr.length - 1, Math.floor(cl((t - 7.6) / 1.5) * scr.length))]
+    const src = '/marketing/foot/ask-choking/' + f.f; if (!foot.src.endsWith(src)) foot.src = src
+    ph.querySelector('#sped').style.opacity = t > 3.7 && t < 7.6 ? 1 : 0
+    show(cards, vis(t, 9.3, 12.4, .3, .3))
+    cardEls.forEach((e, i) => { const k = eo((t - 9.4 - i * .35) / .45); show(e, k, 0, 1); e.style.transform = `translateX(${lerp(i % 2 ? 1100 : -1100, 0, k)}px)` })
+    show(map, vis(t, 12.3, 13.9, .3, .3)); mapimg.style.transform = `scale(${lerp(1.0, 1.18, cl((t - 12.3) / 1.6))})`; mapimg.style.transformOrigin = '40% 45%'
+    show(end, vis(t, 13.8, 99, .35), lerp(30, 0, eo((t - 13.8) / .4)))
+    return foot.decode ? Promise.all([foot.decode().catch(() => {}), mapimg.decode().catch(() => {})]) : null
+  }
+}
+
+// ───────────────────────── 2. Open source. Build it yourself, or skip the build.
+VIDEOS.open = async () => {
+  const hook = add(`<div class="layer"><div class="center" style="top:600px">
+      <div class="big">Open<br>source.</div><div class="small" id="sub" style="margin-top:44px;font-size:48px;color:#d9d4ca">Read every line.<br>Build it yourself, free.</div></div></div>`)
+  const lines = [
+    ['p', '$ ', 'git clone github.com/Meet-James-App-Dev/aftergrid-os'],
+    ['p', '$ ', 'sudo ./fetch-content.sh'],
+    ['ok', '✓ ', 'offline AI engine, built from source'],
+    ['ok', '✓ ', '10 library books · 7 field manuals · maps'],
+    ['p', '$ ', 'sudo ./build-aftergrid.sh standard'],
+    ['ok', '✓ ', 'Aftergrid-1.1-standard.iso  6.9 GB'],
+  ]
+  const term = add(`<div class="layer"><div class="center" style="top:180px"><div class="kicker">On GitHub</div>
+      <div class="mid" style="margin-top:14px">Three commands.<br>Your own Aftergrid.</div></div>
+      <div class="term"><div class="bar"><i></i><i></i><i></i></div><pre id="tx"></pre></div></div>`)
+  const tx = term.querySelector('#tx')
+  const T = [['medical', 'medical', 'Medical'], ['water', 'water', 'Water'], ['maps', 'maps', 'Maps'], ['ask', 'ask', 'Offline AI'], ['wiki', 'library', 'Wikipedia'], ['comms', 'comms', 'Radio & mesh']]
+  const grid = add(`<div class="layer"><div class="center" style="top:170px"><div class="kicker">What's inside</div>
+      <div class="mid" style="margin-top:14px">A whole library<br>for when the grid is down.</div></div>
+      ${T.map(([icon, art, name], i) => `<div class="tile" id="t${i}" style="left:${i % 2 ? 560 : 80}px;top:${560 + Math.floor(i / 2) * 340}px">
+        <div class="bg" style="background-image:url(${ART}tiles/${art}.svg)"></div><div class="sh"></div>
+        <div class="ic"><img src="${ART}icons/${icon}.svg" style="filter:invert(72%) sepia(60%) saturate(800%) hue-rotate(350deg)"></div><b>${name}</b></div>`).join('')}</div>`)
+  const cta = add(`<div class="layer"><div class="center" style="top:420px;text-align:center">
+      <div class="card" style="position:relative;background:var(--card);border:2px solid var(--line);padding:56px 40px">
+        <div class="kicker" style="color:#9c978d">Build it</div><div class="mid" style="margin-top:12px">Free</div>
+        <div class="small" style="margin-top:12px">github.com/Meet-James-App-Dev/aftergrid-os</div></div>
+      <div class="small" style="margin:40px 0;font-size:44px">or</div>
+      <div class="card" style="position:relative;background:linear-gradient(180deg,#2a2012,#1b1f23);border:2px solid rgba(242,163,58,.6);padding:56px 40px">
+        <div class="kicker">Skip the build</div><div class="mid" style="margin-top:12px">One-click installer</div>
+        <div class="small" style="margin-top:12px;color:#d9d4ca">Windows &amp; Mac · signed · <b class="acc">$19.99</b></div></div>
+      <div style="margin-top:60px;display:inline-block;background:var(--acc);color:#1a1300;font:800 52px Inter;padding:26px 52px;border-radius:999px">getaftergrid.com</div></div></div>`)
+  const tiles = T.map((_, i) => grid.querySelector('#t' + i))
+  return (t) => {
+    drift(t)
+    show(hook, vis(t, 0, 2.5, .25, .3), lerp(40, 0, eo(t / .4))); hook.querySelector('#sub').style.opacity = eo((t - .7) / .4)
+    show(term, vis(t, 2.4, 8.2, .3, .3))
+    // type the terminal: each line takes 0.55 s (commands typed, results appear at once)
+    let out = '', k = (t - 2.7) / .8
+    lines.forEach(([cls, pfx, s], i) => {
+      if (k <= i) return
+      const part = cls === 'p' ? s.slice(0, Math.floor(cl(k - i) * 1.6 * s.length)) : s
+      out += `<span class="${cls}">${pfx}</span>${part.replace(/&/g, '&amp;').replace(/</g, '&lt;')}\n`
+    })
+    tx.innerHTML = out + (Math.floor(t * 2.5) % 2 ? '▍' : ' ')
+    show(grid, vis(t, 8.1, 11.6, .3, .3))
+    tiles.forEach((e, i) => { const q = eo((t - 8.2 - i * .16) / .4); show(e, q, lerp(60, 0, q), lerp(.92, 1, q)) })
+    show(cta, vis(t, 11.5, 99, .35), lerp(40, 0, eo((t - 11.5) / .45)))
+  }
+}
+
+// ───────────────────────── 3. One file. One stick. Any PC. (the paid installer)
+VIDEOS.installer = async () => {
+  const hook = add(`<div class="layer"><div class="center" style="top:560px">
+      <div class="big" id="h1">One file.</div><div class="big" id="h2" style="margin-top:20px">One stick.</div>
+      <div class="big acc" id="h3" style="margin-top:20px">Any PC.</div></div></div>`)
+  // USB Maker window (real app, 640x730) shown at 1.5x = 960x1095
+  const um = add(`<div class="layer"><div class="center" style="top:160px"><div class="kicker" id="k1">Aftergrid USB Maker</div>
+      <div class="mid" id="m1" style="margin-top:14px">Tick what you want.<br>It downloads it for you.</div></div>
+      <div class="win"><div class="bar"><i></i><i></i><i></i><span style="margin-left:8px">Aftergrid USB Maker</span></div>
+        <div style="position:relative;width:960px;height:1095px;overflow:hidden">
+          <img src="${SHOTS}19-usb-maker-windows.png" style="width:960px;height:1095px;display:block">
+          <div id="hl" style="position:absolute;left:90px;width:780px;height:27px;border-radius:6px;background:rgba(242,163,58,.22);border:2px solid rgba(242,163,58,.8)"></div>
+          ${[0, 1, 2, 3].map(i => `<div class="tk" id="tk${i}" style="position:absolute;left:97px;width:22px;height:22px;background:var(--acc);border-radius:4px;color:#1a1300;font:900 18px/22px Inter;text-align:center">✓</div>`).join('')}
+          <div style="position:absolute;left:452px;top:885px;width:429px;height:27px;background:#15171a;border:2px solid #555"><div id="pb" style="height:100%;width:0;background:var(--acc)"></div></div>
+          <div id="st" style="position:absolute;left:92px;top:932px;right:40px;height:40px;background:#15171a;font:700 27px Inter;color:#eeeae2"></div>
+        </div></div></div>`)
+  const mac = add(`<div class="layer"><div class="center" style="top:300px"><div class="kicker">On a Mac?</div>
+      <div class="mid" style="margin-top:14px">One line in Terminal.<br>Same stick.</div></div>
+      <div class="term" style="top:720px;height:520px"><div class="bar"><i></i><i></i><i></i></div>
+      <pre><span class="p">$ </span>bash &lt;(curl -fsSL getaftergrid.com/…)<br><br><span class="ok">✓ </span>Written. The download was complete and undamaged.<br><span class="ok">✓ </span>Every byte checked.<br><span class="ok">Done. The stick is ready.</span></pre></div></div>`)
+  const boot = add(`<div class="layer"><div class="center" style="top:170px"><div class="kicker">Plug in. Boot.</div>
+      <div class="mid" style="margin-top:14px">Your library, maps and AI.<br>No internet, ever again.</div></div>
+      <div class="laptop"><div class="scr"><img src="${SHOTS}02-home-night.png" style="width:100%;display:block"></div><div class="base"></div></div>
+      <img src="${SHOTS}21-desktop-icons.png" id="icons" style="position:absolute;left:40px;width:1000px;top:1310px;border-radius:24px"></div>`)
+  const end = endCard('<b class="acc" style="font-size:64px">$19.99</b> · one-time<br>Windows &amp; Mac installer<br>Open-source OS', 'getaftergrid.com')
+  const h = [1, 2, 3].map(i => hook.querySelector('#h' + i))
+  // pack rows in the 960-wide image (1.5x of the 640 screenshot): Wikipedia isn't visible in the crop, so the
+  // visible rows are ticked: Med school, Greek, Maps Europe, Maps USA (y in 640-space * 1.5)
+  const rows = [348, 382, 450, 467].map(y => y * 1.5 - 13)
+  const hl = um.querySelector('#hl'), pb = um.querySelector('#pb'), st = um.querySelector('#st')
+  return (t) => {
+    drift(t)
+    show(hook, vis(t, 0, 2.3, .2, .3))
+    h.forEach((e, i) => show(e, eo((t - .1 - i * .45) / .3), lerp(40, 0, eo((t - .1 - i * .45) / .3))))
+    show(um, vis(t, 2.2, 7.3, .3, .3), lerp(60, 0, eo((t - 2.2) / .5)))
+    const pick = (t - 2.8) / .5, pi = Math.floor(cl(pick / 4) * 4)
+    hl.style.top = rows[Math.min(3, Math.max(0, Math.floor(pick)))] + 'px'; hl.style.opacity = t > 2.8 && t < 5 ? 1 : 0
+    rows.forEach((y, i) => { const e = um.querySelector('#tk' + i); e.style.top = (y + 2) + 'px'; e.style.opacity = pick > i + .5 ? 1 : 0 })
+    const w = cl((t - 5) / 2.0); pb.style.width = (w * 100) + '%'
+    st.textContent = t < 5 ? '' : w < .72 ? `Downloading and writing… ${Math.round(w / .72 * 100)}%` : w < 1 ? `Checking every byte… ${Math.round((w - .72) / .28 * 100)}%` : '✓ Done. Every byte checked.'
+    st.style.color = w >= 1 ? '#5cc28a' : '#eeeae2'
+    um.querySelector('#m1').innerHTML = t < 5 ? 'Tick what you want.<br>It downloads it for you.' : 'Writes the stick.<br>Checks every byte.'
+    show(mac, vis(t, 7.2, 9.4, .3, .3))
+    show(boot, vis(t, 9.3, 12.6, .3, .3)); boot.querySelector('#icons').style.opacity = eo((t - 10.3) / .4)
+    show(end, vis(t, 12.5, 99, .35), lerp(30, 0, eo((t - 12.5) / .4)))
+  }
+}
+
+window.ready = (async () => { await document.fonts.ready; const r = await VIDEOS[V](); window.render = (t) => r(t) || null; await new Promise(r => setTimeout(r, 300)) })()
+</script></body></html>

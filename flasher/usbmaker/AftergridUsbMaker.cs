@@ -66,7 +66,7 @@ class Image {
     public string Title; public bool Remote;     // Remote: Files are URLs
     public override string ToString() { return (Title ?? Name) + "   (" + Drive.Gb(Size) + ")"; }
 
-    public const string Site = "https://getaftergrid.com/aftergrid/file/";   // + <code>/<file>
+    public const string Site = "https://www.getaftergrid.com/aftergrid/file/";   // + <code>/<file>. www: the apex 308-redirects, which .NET Framework may not follow
     // Catalog: {"editions":[{"id","title","name","size","sha256","parts":[{"url"}]}]}; part URLs may be relative to the catalog.
     public static List<Image> Catalog(string url) {
         ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;   // TLS 1.2 on .NET 4.x
