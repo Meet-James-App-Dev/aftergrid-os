@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- Images for the X Article. ?s=<scene>; rendered by article.js (cover 1500x600, body 1600x900). -->
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:"Inter";src:url(/build/config/includes.chroot/usr/share/aftergrid/portal/fonts/inter-semibold.woff2);font-weight:600}
+@font-face{font-family:"Inter";src:url(/build/config/includes.chroot/usr/share/aftergrid/portal/fonts/inter-bold.woff2);font-weight:700}
+@font-face{font-family:"Archivo Black";src:url(/build/config/includes.chroot/usr/share/aftergrid/portal/fonts/archivo-black.woff2)}
+*{box-sizing:border-box}
+html,body{margin:0;background:#111316;color:#eeeae2;font-family:Inter,sans-serif;overflow:hidden}
+.bg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:64px 64px}
+.glow{position:absolute;width:1200px;height:1200px;border-radius:50%;background:radial-gradient(closest-side,rgba(242,163,58,.2),rgba(242,163,58,0))}
+.acc{color:#f2a33a}
+.kick{font:700 26px Inter;letter-spacing:.14em;text-transform:uppercase;color:#f2a33a}
+.h{font:400 64px/1.05 "Archivo Black";margin-top:14px}
+.p{font:600 30px/1.4 Inter;color:#b9b4aa;margin-top:18px}
+.phone{position:absolute;width:400px;height:711px;border-radius:40px;overflow:hidden;border:5px solid #2e3439;box-shadow:0 30px 80px rgba(0,0,0,.6);background:#000}
+.phone img{width:100%;display:block}
+.mark{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:96px;height:96px}.mark i{background:#3a444c;border-radius:6px}.mark i:nth-child(3){background:#f2a33a}
+.card{position:absolute;border-radius:18px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5);background:#faf9f5}
+.term{position:absolute;background:#0b0d0f;border:2px solid #2a3035;border-radius:20px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+.term .bar{height:50px;background:#191d21;display:flex;align-items:center;gap:12px;padding:0 22px}.term .bar i{width:16px;height:16px;border-radius:50%;background:#3a4147}
+.term pre{margin:0;padding:28px 32px;font:500 27px/1.65 ui-monospace,Menlo,monospace;color:#d8d4cb;white-space:pre-wrap}
+.term .p1{color:#f2a33a}.term .ok{color:#5cc28a}
+</style></head><body><div id="root"></div>
+<script>
+const S = new URLSearchParams(location.search).get('s'), F = '/marketing/foot/', SH = '/docs/screenshots/'
+const mark = '<div class="mark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'
+const left = (kick, h, p) => `<div style="position:absolute;left:90px;top:0;bottom:0;width:640px;display:flex;flex-direction:column;justify-content:center"><div class="kick">${kick}</div><div class="h">${h}</div><div class="p">${p}</div></div>`
+const scenes = {
+  cover: [1500, 600, `<div class="glow" style="left:600px;top:-500px"></div>
+    <div style="position:absolute;left:90px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center">
+      <div style="display:flex;align-items:center;gap:26px">${mark}<div style="font:400 64px 'Archivo Black';letter-spacing:.2em">AFTERGRID</div></div>
+      <div style="font:400 58px/1.1 'Archivo Black';margin-top:40px">When the grid goes down,<br><span class="acc">Aftergrid boots up.</span></div></div>
+    <div class="phone" style="right:90px;top:70px;width:300px;height:533px;border-radius:32px"><img src="${F}ask-choking/0104.jpg"></div>`],
+  ask: [1600, 900, `<div class="glow" style="left:700px;top:-400px"></div>${left('Offline AI', 'Ask in plain words.<br><span class="acc">No signal needed.</span>', 'It searches its own medical and field-manual library, then answers from the pages it found.')}
+    <div class="phone" style="left:820px;top:95px"><img src="${F}ask-choking/0104.jpg"></div>
+    <div class="phone" style="left:1150px;top:140px;transform:rotate(3deg)"><img src="${F}ask-choking/0186.jpg"></div>`],
+  sources: [1600, 900, `<div class="glow" style="left:600px;top:-300px"></div>${left('Shows its sources', 'Every answer<br>cites the page.', 'First-aid cards, WikiMed and the US Army manuals: tap a source to read the original. Diagrams come with it.')}
+    <div class="phone" style="left:880px;top:95px"><img src="${F}ask-choking/0200.jpg"></div>`],
+  firstaid: [1600, 900, `<div class="glow" style="left:500px;top:-500px"></div>
+    <div style="position:absolute;left:90px;top:60px"><div class="kick">Emergency guides</div><div class="h" style="font-size:56px">30 first-aid cards. Drawn diagrams.</div></div>
+    ${[[18, 86, 90, 205], [18, 536, 955, 205], [498, 536, 522, 535]].map(([x, y, L, T]) => `<div class="card" style="left:${L}px;top:${T}px;width:${444 * 1.25}px;height:${276 * 1.25}px;"><div style="width:1440px;height:900px;transform-origin:0 0;transform:scale(1.25) translate(${-x}px,${-y}px);background:url(${SH}15-first-aid-diagrams.jpg) no-repeat"></div></div>`).join('')}`],
+  maps: [1600, 900, `<div class="glow" style="left:700px;top:-400px"></div>${left('Offline maps', 'Street level.<br><span class="acc">On the stick.</span>', 'World overview built in; Europe or the USA at street level as a download pack.')}
+    <div class="phone" style="left:960px;top:95px"><img src="${F}map-heraklion.png"></div>`],
+  home: [1600, 900, `<img src="${SH}02-home-night.png" style="position:absolute;left:0;top:0;width:1600px;height:1000px;object-fit:cover;object-position:top">`],
+  maker: [1600, 900, `<div class="glow" style="left:600px;top:-400px"></div>${left('USB Maker', 'One file.<br>One stick.<br><span class="acc">Any PC.</span>', 'Tick Wikipedia, maps or the offline AI. It downloads, writes the stick and checks every byte. Mac: one line in Terminal.')}
+    <div style="position:absolute;left:880px;top:60px;width:640px;border-radius:16px;overflow:hidden;border:2px solid #2c3237;box-shadow:0 24px 70px rgba(0,0,0,.6)"><img src="${SH}19-usb-maker-windows.png" style="width:640px;display:block"></div>`],
+  build: [1600, 900, `<div class="glow" style="left:600px;top:-400px"></div>${left('Open source', 'Read every line.<br><span class="acc">Build it free.</span>', 'MIT licensed. Or skip the build: the signed one-click installer is $19.99.')}
+    <div class="term" style="left:800px;top:190px;width:720px;height:520px"><div class="bar"><i></i><i></i><i></i></div><pre><span class="p1">$ </span>git clone github.com/Meet-James-App-Dev/aftergrid-os
+<span class="p1">$ </span>sudo ./fetch-content.sh
+<span class="ok">✓ </span>offline AI engine, built from source
+<span class="ok">✓ </span>10 library books · 7 field manuals · maps
+<span class="p1">$ </span>sudo ./build-aftergrid.sh standard
+<span class="ok">✓ </span>Aftergrid-1.1-standard.iso  6.9 GB</pre></div>`],
+}
+const [w, h, html] = scenes[S]
+document.documentElement.style.width = document.body.style.width = w + 'px'; document.body.style.height = h + 'px'
+document.getElementById('root').innerHTML = `<div class="bg"></div>` + html
+window.ready = Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode().catch(() => {}))])
+window.SIZE = [w, h]
+</script></body></html>
