@@ -165,6 +165,18 @@ docs/                     Screenshots and logo used in this README
 
 Code map for Claude Code: [`CLAUDE.md`](CLAUDE.md).
 
+## License
+
+The code in this repository is under the [MIT License](LICENSE). That covers the build scripts, the OS configuration, Field Mode, the setup and control tools, USB Maker, and the first-aid card sources and diagrams.
+
+The library that `fetch-content.sh` downloads and the build bakes in keeps its own licenses:
+- **Wikipedia, WikiMed and Appropedia:** CC BY-SA
+- **Map data:** © OpenStreetMap contributors (ODbL), via Protomaps
+- **Qwen3 and BGE models:** Apache 2.0 and MIT
+- **Bundled fonts:** SIL OFL
+- **US Army field manuals:** public domain
+- **Debian packages:** their own licenses
+
 ## Medical disclaimer
 
 Aftergrid is reference material, not a substitute for trained help. The first-aid cards are under clinical review.
